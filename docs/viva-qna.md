@@ -19,7 +19,10 @@ Login and authorisation stay in one place. Role-specific data lives in `student_
 It follows the brief's wording, "similar interests or career paths, industry, and skills". Each student–alumnus pair from the same college gets a weighted score: 40% skill overlap (Jaccard), 20% shared interests (Jaccard over a fixed list), 20% career path (TF-IDF cosine similarity between the student's career goal and the alumnus's job title and industry, which is the NLP part), 10% when the alumnus works in the industry the student wants, and 10% for the same branch. The top 5 are shown with the reasons, for example "2 shared skills: Python, SQL" or "Works in your target industry (Fintech)".
 
 **Q7. How do you stop fake profiles? The brief mentions blockchain.**
-The brief allows "blockchain *or any authenticated technique*". We use admin approval of uploaded proof (degree or ID): an authenticated technique. Unverified alumni cannot mentor or post jobs. This is simpler and more practical than blockchain for this scale.
+The brief allows "blockchain *or any authenticated technique*". We use two layers. First, every new account must enter a 6-digit code emailed to it, which proves the email is real and stops throwaway sign-ups. Second, alumni upload proof (degree or ID) and an admin approves it: an authenticated technique. Unverified alumni cannot mentor, post jobs or host events. This is simpler and more practical than blockchain for this scale.
+
+**Q7b. Is the email code secure?**
+It is random, 6 digits, expires in 10 minutes, and only an HMAC hash is stored. Five wrong tries cancel it and a new code can be sent once a minute, so guessing is practically impossible. Emails go through Brevo's HTTPS API, because free hosting can block normal mail ports; swapping to Amazon SES or NIC mail only changes one file.
 
 **Q8. How do you handle inappropriate content?**
 An automatic word filter runs on every post and comment before it is saved, and users can report content. Reports go to an admin queue, and flagged items are hidden.

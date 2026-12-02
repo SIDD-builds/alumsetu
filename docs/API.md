@@ -90,13 +90,22 @@ List endpoints accept `?page=1&limit=20` (max `limit` 50) and return:
 ### Auth: owner Dhanishtha
 | Method | Path | Auth | Body | Returns |
 |---|---|---|---|---|
-| POST | `/auth/register` | none | `{ email, password (min 8), full_name, role: "student" \| "alumni" }` | `201 { token, user }` |
-| POST | `/auth/login` | none | `{ email, password }` | `{ token, user }` |
+| POST | `/auth/register` | none | `{ email, password (min 8), full_name, role: "student" \| "alumni" }` | `201 { verification_required: true, email, email_sent }` (or `201 { token, user }` when email verification is off) |
+| POST | `/auth/verify-email` | none | `{ email, code }` (6 digits) | `{ token, user }` |
+| POST | `/auth/resend-code` | none | `{ email }` | `{ message }` (same answer whether or not the account exists); `429` if asked again within a minute |
+| POST | `/auth/login` | none | `{ email, password }` | `{ token, user }`; `403 EMAIL_NOT_VERIFIED` if the email was never verified (a new code is sent) |
 | GET | `/auth/me` | any | | `{ user }` |
 
 - Admin accounts cannot self-register; they are created by seed script.
 - New accounts get `status: "active"`. Alumni start with `is_verified: false` until an admin approves them.
 - Suspended users get `403` on login.
+
+**Email verification (one-time code)**
+- After sign-up a 6-digit code is emailed (Brevo). The account cannot log in until the code is entered at `/auth/verify-email`.
+- The code expires after 10 minutes, is stored only as an HMAC hash, and is cancelled after 5 wrong tries (`400 INVALID_CODE` with the tries left).
+- A new code can be requested at most once a minute (`/auth/resend-code`, or by logging in).
+- Admin accounts never need a code. Accounts that existed before migration 007 are marked verified.
+- `EMAIL_VERIFICATION=off` turns it off. In production it is also off until `BREVO_API_KEY` is set. In development without a key the code is printed in the server log.
 
 ### Profiles: owner Ashmita
 | Method | Path | Auth | Body | Returns |

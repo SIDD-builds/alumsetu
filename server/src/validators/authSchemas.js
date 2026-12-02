@@ -12,6 +12,13 @@ export const registerSchema = z.object({
   role: z.enum(["student", "alumni"], { message: "Role must be student or alumni" }),
 });
 
+export const verifyEmailSchema = z.object({
+  email,
+  code: z.string().trim().regex(/^[0-9]{6}$/, "Enter the 6-digit code"),
+});
+
+export const resendCodeSchema = z.object({ email });
+
 export const loginSchema = z.object({
   email,
   password: z.string().min(1, "Password is required").max(200),

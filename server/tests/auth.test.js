@@ -8,6 +8,8 @@ import { createUser, track, cleanup } from "./helpers/testData.js";
 
 // Tests must not depend on the developer's real secret.
 process.env.JWT_SECRET ||= "test-only-secret-at-least-16-chars";
+// These tests cover sign-up and login themselves; the email code is tested in emailVerification.test.js.
+process.env.EMAIL_VERIFICATION = "off";
 
 const email = `student-${Date.now()}@test.alumsetu.dev`;
 const password = "correct-horse-battery";

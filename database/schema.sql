@@ -30,7 +30,17 @@ CREATE TABLE users (
     full_name      VARCHAR(150) NOT NULL,
     role           user_role NOT NULL,
     status         account_status NOT NULL DEFAULT 'pending',
+    email_verified_at TIMESTAMPTZ,              -- set when the sign-up code is entered (NULL = not yet)
     created_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 2b. One-time sign-up codes (email verification). Only a hash of the code is stored.
+CREATE TABLE email_codes (
+    user_id     UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    code_hash   TEXT NOT NULL,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    attempts    SMALLINT NOT NULL DEFAULT 0,
+    sent_at     TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- 3. Student profile (1 : 1 with users)

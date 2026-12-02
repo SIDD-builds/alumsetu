@@ -6,7 +6,8 @@ os.makedirs(OUT, exist_ok=True)
 C = {"core": "#1F2A44", "people": "#2E6F95", "mentor": "#A84F14", "events": "#3B7D4F"}
 
 T = {
- "users": ("core", [("id","uuid","PK"),("email","varchar","UK"),("password_hash","text",""),("full_name","varchar",""),("role","enum",""),("status","enum",""),("created_at","timestamptz","")]),
+ "users": ("core", [("id","uuid","PK"),("email","varchar","UK"),("password_hash","text",""),("full_name","varchar",""),("role","enum",""),("status","enum",""),("email_verified_at","timestamptz",""),("created_at","timestamptz","")]),
+ "email_codes": ("core", [("user_id","uuid","PK, FK"),("code_hash","text",""),("expires_at","timestamptz",""),("attempts","smallint",""),("sent_at","timestamptz","")]),
  "institutions": ("people", [("id","int","PK"),("name","varchar","UK"),("city","varchar",""),("district","varchar","")]),
  "student_profiles": ("people", [("user_id","uuid","PK, FK"),("institution_id","int","FK"),("branch","varchar",""),("enrollment_year","smallint",""),("expected_grad_year","smallint",""),("career_goal","varchar",""),("target_industry","varchar",""),("interests","text[]",""),("bio","text","")]),
  "alumni_profiles": ("people", [("user_id","uuid","PK, FK"),("institution_id","int","FK"),("branch","varchar",""),("graduation_year","smallint",""),("current_company","varchar",""),("job_title","varchar",""),("industry","varchar",""),("location","varchar",""),("linkedin_url","text",""),("interests","text[]",""),("is_verified","bool",""),("available_for_mentoring","bool","")]),
@@ -29,6 +30,7 @@ R = [
  ("institutions","id","alumni_profiles","institution_id","graduated","many"),
  ("users","id","student_profiles","user_id","has","one"),
  ("users","id","alumni_profiles","user_id","has","one"),
+ ("users","id","email_codes","user_id","is sent","one"),
  ("users","id","user_skills","user_id","has","many"),
  ("skills","id","user_skills","skill_id","tagged","many"),
  ("users","id","verification_requests","user_id","submits","many"),
@@ -86,7 +88,7 @@ def build(name, tables, rels, slim=False, rankdir="LR", extra=""):
 
 build("er-diagram", list(T), R)
 build("er-overview", list(T), R, slim=True, rankdir="TB", extra=", ranksep=1.6, nodesep=0.35")
-build("er-users-profiles", ["users","institutions","student_profiles","alumni_profiles","skills","user_skills","verification_requests"], R)
+build("er-users-profiles", ["users","email_codes","institutions","student_profiles","alumni_profiles","skills","user_skills","verification_requests"], R)
 build("er-mentorship-forum", ["users","mentorship_requests","forum_posts","forum_comments","content_reports"], R)
 build("er-events-jobs", ["users","events","event_registrations","jobs","job_applications"], R)
 print("done")

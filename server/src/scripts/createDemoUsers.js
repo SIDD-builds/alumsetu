@@ -25,10 +25,11 @@ if (!password || password.length < 12) {
 
 async function upsertUser(client, email, fullName, role, hash) {
   const { rows } = await client.query(
-    `INSERT INTO users (email, password_hash, full_name, role, status)
-     VALUES ($1, $2, $3, $4, 'active')
+    `INSERT INTO users (email, password_hash, full_name, role, status, email_verified_at)
+     VALUES ($1, $2, $3, $4, 'active', now())
      ON CONFLICT (email) DO UPDATE
-       SET password_hash = EXCLUDED.password_hash, full_name = EXCLUDED.full_name, status = 'active'
+       SET password_hash = EXCLUDED.password_hash, full_name = EXCLUDED.full_name, status = 'active',
+           email_verified_at = COALESCE(users.email_verified_at, now())
        WHERE users.role = EXCLUDED.role
      RETURNING id`,
     [email, hash, fullName, role]

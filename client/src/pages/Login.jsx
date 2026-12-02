@@ -49,6 +49,11 @@ export default function Login() {
       const from = location.state?.from?.pathname || "/dashboard";
       navigate(from, { replace: true });
     } catch (err) {
+      // Right password, but the email was never verified: the server just sent a code
+      if (err.code === "EMAIL_NOT_VERIFIED") {
+        navigate("/verify-email", { state: { email: form.email.trim().toLowerCase() } });
+        return;
+      }
       // 401 = wrong email or password, 403 = suspended account
       setServerError(err.message);
       setSubmitting(false);

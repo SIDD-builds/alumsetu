@@ -11,8 +11,10 @@ import { Alert, Button, Card, Input } from "../components/ui";
  * The user first picks "Student" or "Alumni" (admins cannot sign up;
  * they are created by the seed script). Then name, email, password.
  *
- * After registering, the user is logged in straight away and sent to
- * the profile page, because matching and the directory need a profile.
+ * After registering, the user enters the 6-digit code emailed to them
+ * (/verify-email), which proves the email is real. Then they go to the
+ * profile page, because matching and the directory need a profile.
+ * If email verification is switched off, they are logged in straight away.
  */
 const ROLES = [
   {
@@ -74,6 +76,13 @@ export default function Register() {
         password: form.password,
         role: form.role,
       });
+      if (user.verificationRequired) {
+        navigate("/verify-email", {
+          replace: true,
+          state: { email: user.email, emailSent: user.emailSent, newAccount: true },
+        });
+        return;
+      }
       showToast(`Account created successfully. Welcome to AlumSetu, ${user.full_name.split(" ")[0]}!`);
       navigate("/profile/edit", { replace: true, state: { welcome: true } });
     } catch (err) {

@@ -38,6 +38,7 @@ API_URL=https://alumsetu-api.onrender.com/api SITE_URL=https://alumsetu.vercel.a
 | Placement assistance | Alumni post jobs and referrals, students apply |
 | Academic support | Subject, lab and project questions answered by seniors |
 | Interaction events | Alumni meetups, online webinars, panel discussions, with registration |
+| Email verification | New accounts enter a 6-digit code sent to their email, so fake emails can't sign up |
 | Verified alumni | Admin approves proof documents to stop fake profiles |
 
 **End goal:** a responsive website, deployed live on the cloud.

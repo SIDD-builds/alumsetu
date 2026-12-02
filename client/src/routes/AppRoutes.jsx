@@ -6,6 +6,7 @@ import AlumniDirectory from "../pages/AlumniDirectory";
 import AlumniProfile from "../pages/AlumniProfile";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
+import VerifyEmail from "../pages/VerifyEmail";
 import Dashboard from "../pages/dashboard/Dashboard";
 import EditProfile from "../pages/EditProfile";
 import MyRequests from "../pages/mentorship/MyRequests";
@@ -57,6 +58,7 @@ export default function AppRoutes() {
         <Route element={<GuestRoute />}>
           <Route path="login" element={<Login />} />
           <Route path="register" element={<Register />} />
+          <Route path="verify-email" element={<VerifyEmail />} />
         </Route>
 
         <Route element={<ProtectedRoute />}>

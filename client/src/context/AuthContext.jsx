@@ -10,6 +10,8 @@ import api, { TOKEN_KEY } from "../services/api";
  *
  * HOW LOGIN WORKS
  * 1. login() / register() call the backend, which returns { token, user }.
+ *    With email verification on, register() returns { verificationRequired }
+ *    instead, and verifyEmail() (the 6-digit code) returns the session.
  * 2. The token (a JWT) is saved in localStorage, so a page refresh
  *    keeps you logged in. services/api.js reads it from there and
  *    sends it as "Authorization: Bearer <token>" on every request.
@@ -58,8 +60,18 @@ export function AuthProvider({ children }) {
   }, []);
 
   // fields = { full_name, email, password, role }
+  // Returns the user, or { verificationRequired, email, emailSent } when a code was emailed.
   const register = useCallback(async (fields) => {
     const data = await api.post("/auth/register", fields);
+    if (data.verification_required) {
+      return { verificationRequired: true, email: data.email, emailSent: data.email_sent };
+    }
+    return saveSession(data);
+  }, []);
+
+  // The code from the sign-up email. A right code logs the user in.
+  const verifyEmail = useCallback(async (email, code) => {
+    const data = await api.post("/auth/verify-email", { email, code });
     return saveSession(data);
   }, []);
 
@@ -74,8 +86,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout, updateUser }),
-    [user, loading, login, register, logout, updateUser]
+    () => ({ user, loading, login, register, verifyEmail, logout, updateUser }),
+    [user, loading, login, register, verifyEmail, logout, updateUser]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

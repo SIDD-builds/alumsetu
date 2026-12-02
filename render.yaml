@@ -22,3 +22,8 @@ services:
         sync: false
       - key: CLIENT_URL
         sync: false
+      # Email verification codes (Brevo). Until BREVO_API_KEY is set, sign-up works without a code.
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false

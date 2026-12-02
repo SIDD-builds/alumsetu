@@ -2,6 +2,7 @@ erDiagram
     INSTITUTIONS ||--o{ STUDENT_PROFILES : "enrolls"
     INSTITUTIONS ||--o{ ALUMNI_PROFILES : "graduated"
     USERS ||--o| STUDENT_PROFILES : "has"
+    USERS ||--o| EMAIL_CODES : "is sent"
     USERS ||--o| ALUMNI_PROFILES : "has"
     USERS ||--o{ USER_SKILLS : "has"
     SKILLS ||--o{ USER_SKILLS : "tagged in"
@@ -34,7 +35,15 @@ erDiagram
         varchar full_name
         enum role "student | alumni | admin"
         enum status "pending | active | suspended"
+        timestamptz email_verified_at
         timestamptz created_at
+    }
+    EMAIL_CODES {
+        uuid user_id PK,FK
+        text code_hash
+        timestamptz expires_at
+        smallint attempts
+        timestamptz sent_at
     }
     STUDENT_PROFILES {
         uuid user_id PK,FK

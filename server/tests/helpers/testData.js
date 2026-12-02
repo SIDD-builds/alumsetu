@@ -20,7 +20,7 @@ export async function skillIds(...names) {
 export async function createUser({ role = "student", name, status = "active", verified = true, mentoring = true, profile = true, skills = [], careerGoal = null, branch = "CSE", institution } = {}) {
   const email = `${role}-${randomUUID().slice(0, 8)}@test.alumsetu.dev`;
   const { rows } = await query(
-    "INSERT INTO users (email, password_hash, full_name, role, status) VALUES ($1, '!test', $2, $3, $4) RETURNING id, email, full_name, role",
+    "INSERT INTO users (email, password_hash, full_name, role, status, email_verified_at) VALUES ($1, '!test', $2, $3, $4, now()) RETURNING id, email, full_name, role",
     [email, name || `Test ${role}`, role, status]
   );
   const user = rows[0];
